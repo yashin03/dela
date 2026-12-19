@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Дела</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Дела">
+<meta name="theme-color" content="#f3f4f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0f10" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#f3f4f2;--card:#ffffff;--ink:#16191b;--ink2:#3a3f43;--mute:#73797e;--line:#e3e6e4;--soft:#eceeec;
+  --acc:#0d7680;--accsoft:#e0f0f1;--acc-ink:#095860;--red:#b3123f;--redsoft:#fbe7ec;--amber:#a15c07;
+  --shadow:0 1px 2px rgba(10,20,20,.04),0 6px 24px rgba(10,20,20,.05);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0d0f10;--card:#1a1d1f;--ink:#eef1f2;--ink2:#c8cdd0;--mute:#8e959a;--line:#2a2f32;--soft:#24282b;
+  --acc:#4fbac4;--accsoft:#14302f;--acc-ink:#8fdbe2;--red:#ff6f93;--redsoft:#3a1621;--amber:#f2b45a;
+  --shadow:none;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:var(--acc)}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+
+.bar{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(18px);backdrop-filter:saturate(1.8) blur(18px);border-bottom:1px solid transparent;transition:border-color .2s}
+.bar.scrolled{border-bottom-color:var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:6px;height:54px;padding:0 8px}
+.ib{width:44px;height:44px;border:0;background:none;border-radius:14px;display:grid;place-items:center;cursor:pointer;color:var(--ink);position:relative}
+.ib:active{background:var(--soft)}
+.ib:disabled{opacity:.3}
+.ib svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ib .dot{position:absolute;top:9px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg)}
+.bar-title{flex:1;text-align:center;font:600 17px var(--disp);opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar.scrolled .bar-title{opacity:1}
+.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.hero{padding:2px 0 4px}
+.dayrow{display:flex;align-items:center;gap:4px;margin-left:-10px}
+.dayrow .ib{width:36px;height:36px}
+.dayrow .ib svg{width:20px;height:20px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 34px/1.1 var(--disp);letter-spacing:-.02em;margin:2px 0 6px}
+.upd{font-size:14px;color:var(--mute)}
+.lead{font-size:18px;line-height:1.5;color:var(--ink2);margin:14px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.stat{background:var(--card);border-radius:18px;padding:14px 14px 12px;box-shadow:var(--shadow);border:0;text-align:left;cursor:pointer}
+.stat b{display:block;font:700 30px/1.05 var(--disp);letter-spacing:-.02em}
+.stat span{display:block;font-size:13px;color:var(--mute);margin-top:4px;line-height:1.3}
+.stat.hot b{color:var(--red)}
+
+h2{font:700 22px/1.25 var(--disp);letter-spacing:-.01em;margin:36px 0 14px}
+h2 small{font:500 15px var(--font);color:var(--mute);margin-left:8px}
+.card{background:var(--card);border-radius:22px;padding:18px 20px;margin-bottom:12px;box-shadow:var(--shadow);transition:opacity .2s}
+.card.p1{box-shadow:var(--shadow),inset 4px 0 0 var(--red)}
+.meta{font-size:13.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.tag{font-weight:600;color:var(--acc)}
+.urg{font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--red);background:var(--redsoft);padding:2px 9px;border-radius:99px}
+.mine{font-weight:700;font-size:12px;color:var(--acc-ink);background:var(--accsoft);padding:2px 9px;border-radius:99px}
+.card h3{font:650 18.5px/1.35 var(--disp);letter-spacing:-.01em;margin:8px 0 0}
+.card p{margin:8px 0 0;color:var(--ink2);white-space:pre-line}
+details{margin-top:12px;background:var(--accsoft);border-radius:16px;padding:0 14px}
+summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:44px;display:flex;align-items:center;list-style:none;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg)}
+details>div{padding:0 0 12px;color:var(--ink2)}
+details p{margin:4px 0}
+details ul{margin:4px 0;padding-left:20px}
+details li{margin:4px 0}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}
+.due{font-size:14px;font-weight:600;color:var(--ink2)}
+.due.late{color:var(--red)}
+.foot a{font-size:14.5px;font-weight:600;text-decoration:none}
+.done-btn{margin-left:auto;min-height:40px;padding:0 18px;border-radius:99px;border:1.5px solid var(--acc);background:none;color:var(--acc);font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.done-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.4}
+.card.done{opacity:.55}
+.card.done h3{text-decoration:line-through}
+.card.done .done-btn{background:var(--acc);color:var(--card)}
+.empty{color:var(--mute);background:var(--card);border-radius:22px;padding:22px 20px;text-align:center}
+.more{width:100%;min-height:48px;border:0;background:none;color:var(--mute);font-weight:600;font-size:15px;cursor:pointer}
+.status{font-size:14px;color:var(--mute);text-align:center;margin:30px 0}
+.pb{height:8px;background:var(--soft);border-radius:4px;margin-top:12px;overflow:hidden}
+.pb i{display:block;height:8px;background:var(--acc);border-radius:4px}
+
+.cal{background:var(--card);border-radius:22px;padding:4px 20px;box-shadow:var(--shadow)}
+.ev{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border:0}
+.ev time{font:600 16px var(--disp);color:var(--acc);font-variant-numeric:tabular-nums}
+.ev time small{display:block;font:500 13px var(--font);color:var(--mute)}
+.ev.warn time{color:var(--red)}
+.ev small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.ev.past{opacity:.5}
+
+.mt h4{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:16px 0 6px}
+.mt ul{margin:0;padding-left:20px;color:var(--ink2)}
+.mt li{margin:4px 0}
+.act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.act:first-of-type{border-top:0}
+.act b{font-weight:600}
+.act span{color:var(--ink2)}
+.act em{font-style:normal;font-size:13.5px;color:var(--mute);grid-column:1/-1}
+.act.me{background:var(--accsoft);border-radius:14px;padding:10px 12px;border:0;margin:4px -2px}
+
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(84vw,340px);background:var(--card);z-index:41;transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));box-shadow:0 0 40px rgba(0,0,0,.15);overflow-y:auto}
+body.menu .scrim{opacity:1;pointer-events:auto}
+body.menu .drawer{transform:none}
+body.menu{overflow:hidden}
+.dr-head{padding:4px 12px 18px;display:flex;align-items:center;gap:12px}
+.dr-head img{width:40px;height:40px;border-radius:11px}
+.dr-head b{font:700 22px var(--disp);display:block;line-height:1.1}
+.dr-head span{font-size:13px;color:var(--mute)}
+.dr-sec{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:14px 12px 6px}
+.dr-item{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;text-align:left;padding:9px 12px;border-radius:14px;cursor:pointer}
+.dr-item:active{background:var(--soft)}
+.dr-item.on{background:var(--accsoft)}
+.dr-item.on .dr-name{color:var(--acc-ink)}
+.dr-ic{width:36px;height:36px;border-radius:11px;background:var(--soft);display:grid;place-items:center;flex:none;color:var(--ink2)}
+.dr-item.on .dr-ic{background:var(--acc);color:#fff}
+.dr-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dr-txt{flex:1}
+.dr-name{display:block;font-weight:600;font-size:16.5px;line-height:1.3}
+.dr-sub{display:block;font-size:13px;color:var(--mute);line-height:1.3;margin-top:1px}
+.dr-n{font-size:13px;font-weight:700;color:var(--mute);background:var(--soft);border-radius:99px;padding:2px 9px}
+.dr-n.hot{background:var(--red);color:#fff}
+.dr-foot{margin-top:auto;padding:18px 12px 0;font-size:13px;color:var(--mute);line-height:1.45}
+
+.lock{max-width:400px;margin:0 auto;padding:calc(16vh + env(safe-area-inset-top)) 22px 40px;text-align:center}
+.lock img{width:76px;height:76px;border-radius:20px;box-shadow:var(--shadow)}
+.lock h1{margin:18px 0 6px}
+.lock p{color:var(--mute);margin:0 0 22px}
+.lock p.err{color:var(--red);font-weight:600}
+.lock input{width:100%;font:17px var(--font);padding:15px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);outline:none;text-align:center}
+.lock input:focus{border-color:var(--acc)}
+.btn{width:100%;margin-top:12px;border:0;border-radius:16px;padding:15px;background:var(--acc);color:#fff;font-weight:600;font-size:17px;cursor:pointer}
+.bottom{height:calc(40px + env(safe-area-inset-bottom))}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+#nl-badge-frame,iframe[id^="nl-"]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.dr-push{display:flex;gap:12px;align-items:center;width:calc(100% - 24px);margin:16px 12px 0;padding:12px 14px;border-radius:14px;border:0;background:var(--soft);color:var(--ink);font-weight:600;font-size:15px;line-height:1.3;text-align:left;cursor:pointer}
+.dr-push svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dr-push small{display:block;font-weight:500;font-size:13px;color:var(--mute);margin-top:2px}
+.dr-push.on{background:var(--accsoft);color:var(--acc-ink)}
+.pm{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:20px}
+.pm[hidden]{display:none}
+.pm-box{background:var(--card);border-radius:22px;padding:22px 20px 18px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.pm-box h3{font:700 20px var(--disp);margin:0 0 8px}
+.pm-box p{color:var(--ink2);margin:0 0 12px}
+.pm-box textarea{width:100%;height:96px;font:13px ui-monospace,Menlo,monospace;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:none;word-break:break-all}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.ans{margin-top:12px;border-left:3px solid var(--acc);padding:4px 0 4px 12px;color:var(--ink);white-space:pre-line}
+.ans-l{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);display:block;margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.chip{min-height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line,#ddd);background:var(--card);color:var(--ink);font:600 15px var(--font);cursor:pointer}.chip.on{border-color:var(--acc);background:var(--accsoft);color:var(--acc-ink)}.chip b{color:var(--late,#b3261e);margin-left:4px}
+.search input{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line,#ddd);padding:0 14px;font:17px var(--font);background:var(--card);color:var(--ink);box-sizing:border-box;margin-top:6px}
+.ans.mv{border-left-color:var(--late,#b3261e)}.ans small{display:block;color:var(--mute);margin-top:4px;font-size:13.5px}
+.cp-btn{min-height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--accsoft);color:var(--acc-ink);font-weight:600;font-size:15px;cursor:pointer}
+.alert{margin-top:14px;background:var(--redsoft);color:var(--ink);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.45}
+.alert b{color:var(--red)}
+.hl{list-style:none;margin:6px 0 0;padding:0}
+.hl li{display:flex;gap:8px;align-items:center}
+.hl i{width:8px;height:8px;border-radius:50%;background:#34c759;flex:none}
+.hl li.bad i{background:var(--red)}
+.pm-box ol{margin:0 0 12px;padding-left:20px;color:var(--ink2)}
+.pm-box ol li{margin:4px 0}
+.pm-box input{width:100%;font:15px ui-monospace,Menlo,monospace;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px}
+a.btn{display:block;text-align:center;text-decoration:none}
+.pm-box .err{color:var(--red);font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=iso(new Date());
+const SRC={bitrix:'Битрикс',mail:'Почта',calendar:'Календарь',checkoffice:'Чек-офис',okk:'ОКК',boss:'Руководитель',meet:'Встреча',other:'Другое'};
+const IC={
+  today:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  plan:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  reply:'<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4z"/>',
+  meet:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.5c2.5 0 4 1.7 4.5 4.5"/>',
+  bitrix:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+  bkk:'<path d="M4 21V9l8-5 8 5v12M9 21v-6h6v6"/>',
+  staff:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-4 3.4-6 7-6s6.4 2 7 6"/>',
+  find:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  comp:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+};
+const VIEWS=[
+  ['today','Сегодня','Календарь, задачи, хвосты'],
+  ['plan','План','Задачи руководителя и цели'],
+  ['reply','Ответить','Кто ждёт вашего ответа'],
+  ['meet','Встречи','Решения и поручения'],
+  ['staff','Сотрудники','Просрочки, обходы, предписания'],
+  ['find','Поиск','По объекту или слову'],
+  ['comp','Конкуренты','Управляющие компании рынка'],
+  ['bitrix','Битрикс','Чаты, задачи, лента'],
+  ['mail','Почта','Входящие'],
+  ['bkk','Объекты','Чек-офис и ОКК'],
+];
+let items=[],days={},plan=null,meetings=[],comp=null,staff=[],person=null,q='',sel=today,loaded=false,showDone=false,offline=false,busy=false;
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+let doneMap={};try{doneMap=JSON.parse(LS('dela-done')||'{}')}catch(e){}
+let raw={items:[],days:{}};
+
+const view=()=>{const h=location.hash.slice(1);return VIEWS.some(v=>v[0]===h)?h:'today'};
+const fmtDay=s=>{const t=parse(s).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)};
+const short=s=>parse(s).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace('.','');
+const byPri=(a,b)=>(a.pri||3)-(b.pri||3)||String(a.at||'').localeCompare(String(b.at||''));
+const check=svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
+
+function howHtml(how){
+  const lines=String(how||'').split('\n').map(l=>l.trim()).filter(Boolean);
+  const list=lines.filter(l=>/^[-•]/.test(l)),text=lines.filter(l=>!/^[-•]/.test(l));
+  return text.map(t=>'<p>'+esc(t)+'</p>').join('')+(list.length?'<ul>'+list.map(l=>'<li>'+esc(l.replace(/^[-•]\s*/,''))+'</li>').join('')+'</ul>':'');
+}
+function answerOf(it){
+  if(it.answer)return String(it.answer);
+  if(it.kind!=='reply')return '';
+  const m=String(it.how||'').match(/Ответ(?:ить|ьте)?[^«\n]{0,40}«([^»]{8,})»/);return m?m[1]:'';
+}
+function card(it){
+  const ans=answerOf(it);
+  const late=it.dueDate&&!it.done&&it.dueDate<today,hot=it.pri==1&&!it.done;
+  const link=/^https:\/\//.test(it.link||'')?'<a href="'+esc(it.link)+'" target="_blank" rel="noopener">Источник</a>':'';
+  return '<article class="card'+(hot?' p1':'')+(it.done?' done':'')+'">'
+   +'<div class="meta">'+(hot?'<span class="urg">Срочно</span>':'')+'<span class="tag">'+esc(SRC[it.src]||it.src||'')+'</span>'
+   +(it.from?'<span>'+esc(it.from)+'</span>':'')+(it.at?'<span>'+esc(it.at)+'</span>':'')+(it.date!==sel?'<span>'+esc(short(it.date))+'</span>':'')+'</div>'
+   +'<h3>'+esc(it.title)+'</h3>'+(it.text?'<p>'+esc(it.text)+'</p>':'')
+   +(it.moves&&it.moves.length?'<div class="ans mv"><span class="ans-l">Переносов: '+it.moves.length+'</span>'+esc(it.moves[it.moves.length-1].why||'')+(it.moves.length>1?'<small>Раньше: '+esc(it.moves.slice(0,-1).map(m=>m.why).filter(Boolean).join('; '))+'</small>':'')+'</div>':'')
+   +(it.done&&it.note?'<div class="ans"><span class="ans-l">Как завершили</span>'+esc(it.note)+'</div>':'')
+   +(ans&&!it.done?'<div class="ans"><span class="ans-l">Ответ</span>'+esc(ans)+'</div>':'')
+   +(it.how?'<details'+(hot?' open':'')+'><summary>Как решить</summary><div>'+howHtml(it.how)+'</div></details>':'')
+   +'<div class="foot">'+(it.due?'<span class="due'+(late?' late':'')+'">Срок: '+esc(it.due)+'</span>':'')+link
+   +(ans&&!it.done?'<button class="cp-btn" data-ans="'+esc(it._id)+'">Скопировать ответ</button>':'')
+   +(it.kind==='task'&&!it.done?'<button class="cp-btn" data-mv="'+esc(it._id)+'">Перенести</button>':'')
+   +(it.kind!=='info'||it.done?'<button class="done-btn" data-done="'+esc(it._id)+'">'+(it.done?check+'Сделано':'Готово')+'</button>':'')+'</div></article>';
+}
+function list(arr,emptyText){
+  const open=arr.filter(i=>!i.done).sort(byPri),done=arr.filter(i=>i.done);
+  let h=open.length?open.map(card).join(''):'<div class="empty">'+esc(emptyText)+'</div>';
+  if(done.length)h+=showDone?done.map(card).join('')+'<button class="more" data-more>Скрыть сделанное</button>':'<button class="more" data-more>Сделано: '+done.length+'</button>';
+  return h;
+}
+const ul=a=>a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+function meeting(m){
+  const acts=(m.actions||[]).slice().sort((a,b)=>(b.mine?1:0)-(a.mine?1:0));
+  return '<article class="card mt"><div class="meta"><span class="tag">'+esc(short(m.date))+(m.at?', '+esc(m.at):'')+'</span>'+(m.duration?'<span>'+esc(m.duration)+'</span>':'')+(m.place?'<span>'+esc(m.place)+'</span>':'')
+   +(acts.some(a=>a.mine)?'<span class="mine">Есть задачи для вас</span>':'')+'</div>'
+   +'<h3>'+esc(m.title)+'</h3>'+(m.people?'<div class="meta" style="margin-top:4px">'+esc(m.people)+'</div>':'')
+   +(m.summary?'<p>'+esc(m.summary)+'</p>':'')
+   +(m.decisions&&m.decisions.length?'<h4>Решения</h4>'+ul(m.decisions):'')
+   +(acts.length?'<h4>Поручения</h4>'+acts.map(a=>'<div class="act'+(a.mine?' me':'')+'"><span><b>'+esc(a.who||'Не назначен')+'</b>: '+esc(a.what)+'</span>'+(a.due?'<em>Срок: '+esc(a.due)+'</em>':'')+'</div>').join(''):'')
+   +(m.risks&&m.risks.length?'<h4>Риски и открытые вопросы</h4>'+ul(m.risks):'')
+   +(/^https:\/\//.test(m.link||'')?'<div class="foot"><a href="'+esc(m.link)+'" target="_blank" rel="noopener">Запись</a></div>':'')
+   +'</article>';
+}
+const OBJECTS=['Рихард','SkyView','Primavera','Союз','Снегири','Садовые','Armani','Spires','Hide','Рахманинов','Титул','EVER'];
+const OBJ_ALIASES={'SkyView':['sky view','скай вью'],'Primavera':['примавер'],'Armani':['армани','casa'],'Spires':['спайрс'],'Hide':['хайд'],'Титул':['titul'],'EVER':['эвер']};
+function findHtml(){
+  const t=q.trim().toLowerCase();if(t.length<2)return '<div class="empty" style="margin-top:16px">Выберите объект или введите слово: увидите задачи, замечания Чек-офиса, переписку и встречи по нему за 45 дней.</div>';
+  const keys=[t.length>5?t.slice(0,-1):t,...(OBJ_ALIASES[q]||[])];
+  const hit=s=>{s=String(s||'').toLowerCase();return keys.some(k=>s.includes(k))};
+  const found=items.filter(i=>hit([i.title,i.text,i.from,i.how,i.due].join(' '))).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||b.date.localeCompare(a.date));
+  const ms=meetings.filter(m=>hit(JSON.stringify(m)));
+  const open=found.filter(i=>!i.done);
+  let h='<div class="upd" style="margin-top:12px">Найдено: '+found.length+' пунктов, открыто '+open.length+(ms.length?', встреч '+ms.length:'')+'</div>';
+  const bySrc={};open.forEach(i=>{(bySrc[i.src]=bySrc[i.src]||[]).push(i)});
+  Object.keys(bySrc).forEach(k=>{h+='<h2>'+esc(SRC[k]||k)+'<small>'+bySrc[k].length+'</small></h2>'+bySrc[k].map(card).join('')});
+  if(!open.length)h+='<div class="empty">Открытых пунктов нет.</div>';
+  const cl=found.filter(i=>i.done).slice(0,20);if(cl.length)h+='<h2>Закрыто<small>'+cl.length+'</small></h2>'+cl.map(card).join('');
+  if(ms.length)h+='<h2>Встречи<small>'+ms.length+'</small></h2>'+ms.map(meeting).join('');
+  return h;
+}
+function staffCard(P){
+  const od=P.overdue||[],w=P.walks||{},pr=P.prescriptions||[],prKnown=Array.isArray(P.prescriptions);
+  const stat=(n,l,hot)=>'<div class="stat'+(hot&&n?' hot':'')+'"><b>'+esc(n??'—')+'</b><span>'+l+'</span></div>';
+  let h='<article class="card mt"><h3 style="margin:0">'+esc(P.name)+'</h3>'+(P.role||P.objects?'<div class="meta" style="margin-top:4px">'+esc([P.role,(P.objects||[]).join(', ')].filter(Boolean).join(' · '))+'</div>':'')
+   +'<div class="stats" style="margin-top:12px">'+stat(od.length,'просрочено задач',1)+stat(w.week,'обходов за неделю')+stat(prKnown?pr.filter(x=>!x.done).length:null,'открытых предписаний',1)+'</div>';
+  if(w.last||w.byObject)h+='<h4>Обходы</h4><p>'+(w.last?'Последний: '+esc(w.last)+'. ':'')+(w.byObject?esc(Object.entries(w.byObject).map(([o,n])=>o+': '+n).join(', ')):'')+'</p>';
+  if(w.note)h+='<p>'+esc(w.note)+'</p>';
+  if(od.length)h+='<h4>Просроченные задачи Битрикса</h4>'+od.map(t=>'<div class="act'+(t.role==='r'?' me':'')+'"><span>'+(/^https:\/\//.test(t.link||'')?'<a href="'+esc(t.link)+'" target="_blank" rel="noopener">'+esc(t.id)+'</a>':esc(t.id))+(t.title?' '+esc(t.title):'')+'</span><em>срок '+esc(t.deadline||'')+(t.roleText?' · '+esc(t.roleText):'')+'</em></div>').join('');
+  if(P.postponed)h+='<p class="meta">Отложено в Битриксе: '+esc(P.postponed)+'</p>';
+  const op=pr.filter(x=>!x.done);if(op.length)h+='<h4>Открытые предписания</h4>'+op.map(x=>'<div class="act"><span>'+esc(x.text)+'</span><em>'+esc([x.object,x.due?'срок '+x.due:''].filter(Boolean).join(' · '))+'</em></div>').join('');
+  if(P.note)h+='<p>'+esc(P.note)+'</p>';
+  if(P.updated)h+='<div class="foot"><span>Данные: '+esc(P.updated)+'</span></div>';
+  return h+'</article>';
+}
+function compCard(x){
+  const row=(k,v)=>v?'<div class="act"><span><b>'+k+'</b>: '+esc(v)+'</span></div>':'';
+  return '<article class="card mt"><div class="meta">'+(x.self?'<span class="mine">Мы</span>':'')+(x.rank?'<span class="tag">URBAN: '+esc(x.rank)+' место'+(x.score?', '+esc(x.score):'')+'</span>':'')+(x.years?'<span>'+esc(x.years)+' лет на рынке</span>':'')+(x.classes?'<span>'+esc(x.classes)+'</span>':'')+'</div>'
+   +'<h3>'+esc(x.name)+'</h3>'+(x.developer?'<div class="meta" style="margin-top:4px">'+esc(x.developer)+'</div>':'')
+   +row('В управлении',x.area)+row('Собираемость',x.collection)+(x.overlap?'<div class="act me"><span><b>Пересечение с нами</b>: '+esc(x.overlap)+'</span></div>':'')
+   +(x.objects&&x.objects.length?'<h4>Объекты</h4><p>'+esc(x.objects.join(', '))+'</p>':'')
+   +(x.services&&x.services.length?'<h4>Сервисы</h4>'+ul(x.services):'')
+   +(x.strengths&&x.strengths.length?'<h4>Сильные стороны</h4>'+ul(x.strengths):'')
+   +(x.weak&&x.weak.length?'<h4>Слабые места</h4>'+ul(x.weak):'')
+   +(x.src||x.checked?'<div class="foot"><span>'+esc([x.src,x.checked].filter(Boolean).join(' · '))+'</span></div>':'')
+   +'</article>';
+}
+function counts(){
+  const open=items.filter(i=>!i.done);
+  return{reply:open.filter(i=>i.kind==='reply').length,urgent:open.filter(i=>i.pri==1&&i.date<=today).length,
+    plan:open.filter(i=>i.src==='boss').length,meet:meetings.filter(m=>(m.actions||[]).some(a=>a.mine)).length,
+    bitrix:items.filter(i=>i.src==='bitrix'&&i.date===today&&!i.done).length,mail:items.filter(i=>i.src==='mail'&&i.date===today&&!i.done).length,
+    bkk:items.filter(i=>['checkoffice','okk'].includes(i.src)&&i.date===today&&!i.done).length};
+}
+const SN={bitrix:'Битрикс',mail:'Почта',calendar:'Календарь',checkoffice:'Чек-офис',okk:'ОКК',tg:'Telegram',max:'MAX',mac:'Mac',doway:'Диктофон'};
+const hm=iso=>new Date(iso).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+function health(){
+  const st=raw.status||{},now=Date.now(),d=new Date(),wd=d.getDay(),hr=d.getHours();
+  return Object.entries(st).map(([k,v])=>{
+    const age=(now-new Date(v.at))/6e4,work=wd>0&&wd<6&&hr>=9&&hr<20;
+    const stale=v.every&&age>v.every*1.5+20&&(v.every>=720||work);
+    return{k,name:SN[k]||k,at:v.at,ok:v.ok&&!stale,fail:!v.ok,stale,note:v.note,age};
+  }).sort((a,b)=>a.name.localeCompare(b.name));
+}
+function healthAlert(){
+  const bad=health().filter(x=>!x.ok);if(!bad.length)return '';
+  return '<div class="alert"><b>Проверки встали.</b> '+bad.map(x=>esc(x.name)+(x.fail?': не удалось'+(x.note?' ('+esc(x.note)+')':''):': последний раз '+esc(hm(x.at)))).join('; ')+'. Чаще всего это значит, что Mac выключен или закрыт Chrome.</div>';
+}
+function healthFoot(){
+  const h=health();if(!h.length)return '';
+  return '<div class="dr-sec">Проверки</div><ul class="hl" style="padding:0 12px">'+h.map(x=>'<li class="'+(x.ok?'':'bad')+'"><i></i>'+esc(x.name)+': '+esc(hm(x.at))+(x.fail?', ошибка':x.stale?', давно':'')+'</li>').join('')+'</ul>';
+}
+function syncHtml(){
+  const st=LS('dela-sync-st')||'',tok=LS('dela-gh');
+  const sub=!tok?'Сейчас они только на телефоне':st.startsWith('ok ')?'Передано в '+hm(st.slice(3)):st.startsWith('err')?'Ошибка: '+st.slice(4):'Подключено';
+  return '<button class="dr-push'+(tok&&st.startsWith('ok ')?' on':'')+'" data-sync><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg><span>'+(tok?'Отметки передаются Claude':'Передавать отметки Claude')+'<small>'+esc(sub)+'</small></span></button>';
+}
+function drawer(v){
+  const c=counts(),n={today:c.urgent,reply:c.reply,plan:c.plan,meet:c.meet,bitrix:c.bitrix,mail:c.mail,bkk:c.bkk},hot={today:1,reply:1};
+  return '<div class="scrim" data-close></div><nav class="drawer" aria-label="Разделы"><div class="dr-head"><img src="icon-180.png" alt=""><div><b>Дела</b><span>Рабочий штаб</span></div></div>'
+   +VIEWS.map((x,i)=>(i===7?'<div class="dr-sec">Источники</div>':'')+'<button class="dr-item'+(x[0]===v?' on':'')+'" data-v="'+x[0]+'"><span class="dr-ic">'+svg(IC[x[0]])+'</span><span class="dr-txt"><span class="dr-name">'+x[1]+'</span><span class="dr-sub">'+x[2]+'</span></span>'+(n[x[0]]?'<span class="dr-n'+(hot[x[0]]?' hot':'')+'">'+n[x[0]]+'</span>':'')+'</button>').join('')
+   +healthFoot()+syncHtml()+pushHtml()+'<div class="dr-foot">'+(raw.published?'Данные от '+esc(new Date(raw.published).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))+'.':'')+(offline?'<br>Нет сети, показаны сохранённые данные.':'')+(LS('dela-gh')?'':'<br>Отметки «Готово» пока хранятся только на этом телефоне.')+'</div></nav>';
+}
+function render(keep){
+  const v=view(),V=VIEWS.find(x=>x[0]===v),day=days[sel]||{},dayItems=items.filter(i=>i.date===sel);
+  const dated=!['plan','meet','comp','staff','find'].includes(v);
+  const c=counts();
+  let h='<header class="bar" id="bar"><div class="wrap"><button class="ib" id="mb" aria-label="Разделы">'+svg('<path d="M4 7h16M4 12h16M4 17h10"/>')+(c.urgent||c.reply||health().some(x=>!x.ok)?'<span class="dot"></span>':'')+'</button><div class="bar-title">'+V[1]+'</div><button class="ib" id="rl" aria-label="Обновить">'+svg('<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>')+'</button></div></header>';
+  h+='<main class="wrap"><section class="hero">';
+  if(dated)h+='<div class="dayrow"><button class="ib" id="prev" aria-label="Предыдущий день">'+svg('<path d="m15 5-7 7 7 7"/>')+'</button><span class="kicker">'+esc(fmtDay(sel))+'</span><button class="ib" id="next" aria-label="Следующий день"'+(sel>=today?' disabled':'')+'>'+svg('<path d="m9 5 7 7-7 7"/>')+'</button></div>';
+  else h+='<div class="kicker">'+esc(V[2])+'</div>';
+  h+='<h1>'+(v==='today'&&sel!==today?esc(fmtDay(sel).split(',')[0]):V[1])+'</h1>';
+  if(dated&&day.updated)h+='<div class="upd">Сводка '+esc(day.updated)+(offline?' · нет сети':'')+'</div>';
+  if(v==='today'&&sel===today)h+=healthAlert();
+  if(v==='today'&&day.summary)h+='<p class="lead">'+esc(day.summary)+'</p>';
+  if(v==='today'){
+    const tasks=dayItems.filter(i=>!i.done&&i.kind==='task').length,urg=items.filter(i=>!i.done&&i.pri==1&&i.date<=sel).length;
+    h+='<div class="stats">'+[['hot',urg,'срочно','today'],['',c.reply,'ждут ответа','reply'],['',tasks,'задач на день','today']].map(s=>'<button class="stat '+(s[1]?s[0]:'')+'" data-go="'+s[3]+'"><b>'+s[1]+'</b><span>'+s[2]+'</span></button>').join('')+'</div>';
+  }
+  h+='</section>';
+  if(!loaded)h+='<p class="status">Загружаю…</p>';
+  else if(v==='today'){
+    const ev=(day.events||[]).slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+    const nowT=pad(new Date().getHours())+':'+pad(new Date().getMinutes());
+    h+='<h2>Календарь'+(ev.length?'<small>'+ev.length+'</small>':'')+'</h2>'+(ev.length?'<div class="cal">'+ev.map(e=>'<div class="ev'+(e.warn?' warn':'')+(sel===today&&(e.end||e.at)<nowT?' past':'')+'"><time>'+esc(e.at)+(e.end?'<small>до '+esc(e.end)+'</small>':'')+'</time><div>'+esc(e.title)+(e.place||e.note?'<small>'+esc([e.place,e.note].filter(Boolean).join(' · '))+'</small>':'')+'</div></div>').join('')+'</div>':'<div class="empty">Встреч нет или календарь ещё не собран.</div>');
+    const main=dayItems.filter(i=>i.pri<=2||i.kind!=='info');
+    h+='<h2>Что сделать</h2>'+list(main,dayItems.length?'Всё закрыто.':'Сводка за этот день ещё не пришла.');
+    const tail=items.filter(i=>!i.done&&i.date<sel&&i.kind!=='info');
+    if(tail.length)h+='<h2>Хвосты с прошлых дней<small>'+tail.length+'</small></h2>'+tail.sort(byPri).map(card).join('');
+    const info=dayItems.filter(i=>i.pri>2&&i.kind==='info');
+    if(info.length)h+='<h2>Для сведения<small>'+info.length+'</small></h2>'+info.map(card).join('');
+  }else if(v==='plan'){
+    const boss=items.filter(i=>i.src==='boss'&&(!i.done||i.date===sel));
+    if(plan&&plan.mission)h+='<p class="lead">'+esc(plan.mission)+'</p>';
+    h+='<h2>Задачи от руководителя</h2>'+list(boss,'Открытых задач нет.');
+    if(plan&&plan.week)h+='<h2>'+esc(plan.week.title||'Фокус недели')+'</h2><div class="card mt">'+ul(plan.week.focus||[])+'</div>';
+    if(plan&&plan.goals&&plan.goals.length){
+      h+='<h2>Цели блока'+(plan.horizon?'<small>'+esc(plan.horizon)+'</small>':'')+'</h2>'+plan.goals.map(g=>{const pc=Math.max(0,Math.min(100,Number(g.pct)||0));
+        return '<div class="card"><h3 style="margin:0">'+esc(g.title)+'</h3>'+(g.metric?'<div class="meta" style="margin-top:4px">'+esc(g.metric)+'</div>':'')
+        +'<div class="foot" style="margin-top:10px"><span>Сейчас: <b>'+esc(g.current??'—')+'</b></span><span>Цель: <b>'+esc(g.target??'—')+'</b></span>'+(g.status?'<span class="tag">'+esc(g.status)+'</span>':'')+'</div>'
+        +'<div class="pb"><i style="width:'+pc+'%"></i></div>'+(g.note?'<p>'+esc(g.note)+'</p>':'')+'</div>'}).join('');
+    }
+    if(plan&&plan.review)h+='<h2>Оценка руководителя</h2><div class="card"><p style="margin:0">'+esc(plan.review)+'</p></div>';
+    if(!plan&&!boss.length)h+='<div class="empty" style="margin-top:20px">План ещё не составлен.</div>';
+  }else if(v==='meet'){
+    if(!meetings.length)h+='<div class="empty" style="margin-top:20px">Разборов пока нет. После встречи напишите в тред разбора записей, и итоги появятся здесь: решения, кто что делает и к какому сроку.</div>';
+    else{
+      const mine=meetings.flatMap(m=>(m.actions||[]).filter(a=>a.mine).map(a=>({...a,m})));
+      if(mine.length)h+='<h2>Ваши поручения<small>'+mine.length+'</small></h2><div class="card mt">'+mine.map(a=>'<div class="act"><span><b>'+esc(a.what)+'</b></span>'+'<em>'+esc(a.m.title)+(a.due?' · срок: '+esc(a.due):'')+'</em></div>').join('')+'</div>';
+      let last='';
+      meetings.forEach(m=>{if(m.date!==last){h+='<h2>'+esc(fmtDay(m.date))+'</h2>';last=m.date}h+=meeting(m)});
+    }
+  }else if(v==='staff'){
+    if(!staff.length)h+='<div class="empty" style="margin-top:20px">Данные по сотрудникам ещё не собраны.</div>';
+    else{
+      const P=staff.find(x=>x.id===person)||staff[0];
+      h+='<div class="chips">'+staff.map(x=>'<button class="chip'+(x.id===P.id?' on':'')+'" data-person="'+esc(x.id)+'">'+esc(x.short||x.name)+((x.overdue||[]).length?' <b>'+x.overdue.length+'</b>':'')+'</button>').join('')+'</div>';
+      h+=staffCard(P);
+      const key=String(P.surname||P.name.split(' ')[0]).toLowerCase().slice(0,-1);
+      const rel=items.filter(i=>!i.done&&[i.title,i.text,i.from,i.how].join(' ').toLowerCase().includes(key));
+      h+='<h2>Открытые пункты в «Делах»<small>'+rel.length+'</small></h2>'+list(rel,'Открытых пунктов с этим сотрудником нет.');
+    }
+  }else if(v==='find'){
+    h+='<div class="search"><input id="qin" type="search" placeholder="Объект, человек или слово" value="'+esc(q)+'" autocomplete="off"></div>';
+    h+='<div class="chips">'+OBJECTS.map(o=>'<button class="chip'+(q===o?' on':'')+'" data-q="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>';
+    h+='<div id="fres">'+findHtml()+'</div>';
+  }else if(v==='comp'){
+    const L=(comp&&comp.list||[]).slice().sort((a,b)=>(b.self?1:0)-(a.self?1:0)||(a.rank||99)-(b.rank||99));
+    if(!L.length)h+='<div class="empty" style="margin-top:20px">Раздел ещё не собран.</div>';
+    else{
+      if(comp.note)h+='<p class="lead">'+esc(comp.note)+'</p>';
+      if(comp.updatedAt)h+='<div class="upd">Обновлено '+esc(new Date(comp.updatedAt).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))+'</div>';
+      const nw=(comp.news||[]).slice(0,12);
+      if(nw.length)h+='<h2>Новости рынка<small>'+nw.length+'</small></h2><div class="card mt">'+nw.map(n=>'<div class="act"><span><b>'+esc(n.company)+'</b>: '+esc(n.text)+'</span><em>'+esc(short(n.date))+(/^https:\/\//.test(n.link||'')?' · <a href="'+esc(n.link)+'" target="_blank" rel="noopener">источник</a>':'')+'</em></div>').join('')+'</div>';
+      h+='<h2>Компании<small>'+L.length+'</small></h2>'+L.map(compCard).join('');
+    }
+  }else if(v==='reply'){
+    h+='<h2>Нужно ответить</h2>'+list(items.filter(i=>i.kind==='reply'&&(i.date===sel||!i.done)),'Никто не ждёт вашего ответа.');
+  }else{
+    const srcs=v==='bkk'?['checkoffice','okk']:[v];
+    srcs.forEach(s=>{const arr=dayItems.filter(i=>i.src===s);h+='<h2>'+SRC[s]+(arr.length?'<small>'+arr.length+'</small>':'')+'</h2>'+list(arr,'За этот день записей нет.')});
+  }
+  h+='<div class="bottom"></div></main>'+drawer(v);
+  const y=scrollY;
+  $('app').innerHTML=h;
+  if(keep)scrollTo(0,y);
+  onScroll();
+}
+function onScroll(){const b=$('bar');if(b)b.classList.toggle('scrolled',scrollY>40)}
+addEventListener('scroll',onScroll,{passive:true});
+function apply(keep){
+  items=(raw.items||[]).map(i=>{const m=doneMap[i.id];const r={...i,_id:i.id,done:m?m.done:!!i.done,note:m&&m.done?m.note||i.doneNote:i.doneNote};
+    if(m&&m.move&&!m.done&&!(i.moves||[]).some(x=>x.at===m.at)){r.moves=[...(i.moves||[]),{to:m.move.to,why:m.move.why,at:m.at}];r.dueDate=m.move.to;r.due='до '+short(m.move.to)+' (перенесено)'}
+    return r});
+  staff=(raw.staff||[]).slice().sort((a,b)=>(a.order||9)-(b.order||9));
+  days=raw.days||{};plan=raw.plan||null;
+  comp=raw.competitors||null;
+  meetings=(raw.meetings||[]).slice().sort((a,b)=>(b.date+(b.at||'')).localeCompare(a.date+(a.at||'')));
+  loaded=true;render(keep);
+}
+const closeMenu=()=>document.body.classList.remove('menu');
+document.addEventListener('click',e=>{
+  const vv=e.target.closest('[data-v]');if(vv){closeMenu();if(location.hash==='#'+vv.dataset.v)render();else location.hash=vv.dataset.v;return}
+  if(e.target.closest('#mb')){document.body.classList.add('menu');return}
+  if(e.target.closest('[data-close]')){closeMenu();return}
+  if(e.target.closest('#rl')){load(true);return}
+  if(e.target.closest('#prev')){const d=parse(sel);d.setDate(d.getDate()-1);sel=iso(d);render();return}
+  if(e.target.closest('#next')){const d=parse(sel);d.setDate(d.getDate()+1);sel=iso(d)>today?today:iso(d);render();return}
+  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
+  if(e.target.closest('[data-more]')){showDone=!showDone;render(true);return}
+  const a=e.target.closest('[data-ans]');if(a){const it=items.find(i=>i._id===a.dataset.ans);if(it)copyText(answerOf(it),a);return}
+  const mv=e.target.closest('[data-mv]');if(mv){const it=items.find(i=>i._id===mv.dataset.mv);if(it)mvModal(it);return}
+  const ch=e.target.closest('[data-person]');if(ch){person=ch.dataset.person;render(true);return}
+  const qc=e.target.closest('[data-q]');if(qc){q=qc.dataset.q;render(true);return}
+  const b=e.target.closest('[data-done]');if(!b)return;
+  const id=b.dataset.done,it=items.find(i=>i._id===id);if(!it)return;
+  if(it.done){doneMap[id]={done:false,at:new Date().toISOString()};LS('dela-done',JSON.stringify(doneMap));apply(true);sync();return}
+  doneModal(it);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+document.addEventListener('input',e=>{if(e.target.id==='qin'){q=e.target.value;const r=document.getElementById('fres');if(r)r.innerHTML=findHtml()}});
+let sx=null;
+document.addEventListener('touchstart',e=>{sx=document.body.classList.contains('menu')?e.touches[0].clientX:null},{passive:true});
+document.addEventListener('touchend',e=>{if(sx!==null&&sx-e.changedTouches[0].clientX>60)closeMenu();sx=null},{passive:true});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(enc,pass){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(enc.salt),iterations:enc.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(enc.iv)},key,b64(enc.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function lock(msg,err){
+  $('app').innerHTML='<form class="lock" id="lf"><img src="icon-180.png" alt=""><h1>Дела</h1><p class="'+(err?'err':'')+'">'+esc(msg||'Введите пароль один раз, телефон его запомнит.')+'</p>'
+   +'<input id="pw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Пароль" aria-label="Пароль">'
+   +'<button class="btn">Открыть</button></form>';
+  $('lf').onsubmit=e=>{e.preventDefault();const v=$('pw').value.trim();if(v){LS('dela-key',v);load(true)}};
+}
+async function load(manual){
+  if(busy)return;busy=true;
+  const pass=LS('dela-key')||window.__k;
+  if(!pass){busy=false;lock();return}
+  const r=$('rl');if(manual&&r)r.classList.add('spin');
+  try{
+    const res=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});
+    if(!res.ok)throw new Error('net');
+    const enc=await res.json();
+    try{raw=await decrypt(enc,pass)}catch(e){LS('dela-key',null);window.__k=null;busy=false;lock('Пароль не подошёл.',1);return}
+    try{LS('dela-cache',JSON.stringify(enc))}catch(e){}
+    offline=false;apply(loaded);sync();
+  }catch(e){
+    const c=LS('dela-cache');
+    if(c&&!loaded){try{raw=await decrypt(JSON.parse(c),pass);offline=true;apply()}catch(x){}}
+    else if(!loaded)$('app').innerHTML='<p class="status">Нет связи. <button class="more" onclick="location.reload()">Повторить</button></p>';
+    else if(r)r.classList.remove('spin');
+  }
+  busy=false;
+}
+{const m=location.hash.match(/^#k=([\w-]+)/);if(m){window.__k=m[1];LS('dela-key',m[1]);history.replaceState(null,'',location.pathname)}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+setInterval(()=>{if(document.visibilityState==='visible')load()},5*60*1000);
+const VAPID='BNhaZkz9WsLlWK8IHnQISCxhYn47m2bdRArqho2ULoxqriYq7Xc7mIlguZ85oaAHbJ-9VRncXC4H1fhDg-HvMXc',APP='dela';
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let swReg=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
+function pushState(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return IOS&&!STANDALONE?'home':'no';
+  if(Notification.permission==='denied')return 'denied';
+  return Notification.permission==='granted'&&LS(APP+'-push')?'on':'off';
+}
+function pushHtml(){
+  const s=pushState(),L={off:'Включить уведомления',on:'Уведомления включены',home:'Уведомления: откройте приложение с экрана «Домой»',denied:'Уведомления запрещены в настройках iPhone'};
+  if(!L[s])return '';
+  return '<button class="dr-push'+(s==='on'?' on':'')+'" data-push><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg><span>'+L[s]+(s==='on'?'<small>Показать код ещё раз</small>':'')+'</span></button>';
+}
+function modal(html){
+  let m=document.getElementById('pm');if(!m){m=document.createElement('div');m.id='pm';m.className='pm';document.body.append(m)}
+  m.innerHTML='<div class="pm-box">'+html+'<button class="btn" data-pmclose>Готово</button></div>';m.hidden=false;
+}
+function showCode(code){
+  modal('<h3>Последний шаг</h3><p>Скопируйте код и отправьте его Claude в треде. Это нужно сделать один раз, дальше уведомления будут приходить сами.</p><textarea readonly id="pcode">'+esc(code)+'</textarea><button class="btn ghost" data-copy>Скопировать код</button>');
+}
+const u8=s=>{const b=atob((s+'==='.slice((s.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const enc64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function enablePush(){
+  const s=pushState();
+  if(s==='home')return modal('<h3>Нужен значок на экране «Домой»</h3><p>На iPhone уведомления работают только у приложения, открытого со значка. В Safari нажмите «Поделиться», затем «На экран Домой», и откройте приложение оттуда.</p>');
+  if(s==='denied')return modal('<h3>Уведомления запрещены</h3><p>Включите их в Настройках iPhone: Уведомления, затем это приложение.</p>');
+  if(s==='on')return showCode(LS(APP+'-push'));
+  try{
+    const p=await Notification.requestPermission();
+    if(p!=='granted')return modal('<h3>Уведомления не включены</h3><p>Разрешение не дано. Можно попробовать ещё раз.</p>');
+    const reg=swReg||await navigator.serviceWorker.ready;
+    const sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)}));
+    const code='PUSH:'+APP+':'+enc64(JSON.stringify(sub.toJSON()));
+    LS(APP+'-push',code);showCode(code);
+  }catch(e){modal('<h3>Не получилось</h3><p>'+esc(e.message||e)+'</p>')}
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-push]')){e.stopPropagation();enablePush();return}
+  if(e.target.closest('[data-pmclose]')){const m=document.getElementById('pm');if(m)m.hidden=true;if(typeof closeMenu==='function')closeMenu();return}
+  if(e.target.closest('[data-copy]')){const t=document.getElementById('pcode');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>{e.target.closest('[data-copy]').textContent='Скопировано'},()=>{document.execCommand('copy');e.target.closest('[data-copy]').textContent='Скопировано'})}
+},true);
+
+function doneModal(it){
+  modal('<h3>Готово</h3><p style="font-weight:600;color:var(--ink)">'+esc(it.title)+'</p><p>Как завершили? Необязательно, но так я лучше пойму, что работает.</p>'
+   +'<textarea id="dnote" style="height:110px;font:16px var(--font);word-break:normal" placeholder="Например: ответил Ярову в Битриксе, договорились о проверке в пятницу"></textarea>'
+   +'<button class="btn" data-dsave="'+esc(it._id)+'">Отметить с комментарием</button><button class="btn ghost" data-dskip="'+esc(it._id)+'">Отметить без комментария</button>');
+  const b=document.querySelector('#pm [data-pmclose]');if(b){b.textContent='Отмена';b.className='more'}
+  setTimeout(()=>{const t=document.getElementById('dnote');if(t)t.focus()},150);
+}
+function mvModal(it){
+  const t=new Date();t.setDate(t.getDate()+1);
+  modal('<h3>Перенести срок</h3><p style="font-weight:600;color:var(--ink)">'+esc(it.title)+'</p>'+(it.due?'<p>Сейчас: '+esc(it.due)+'</p>':'')
+   +'<label class="ans-l" for="mvto">Новый срок</label><input id="mvto" type="date" min="'+today+'" value="'+iso(t)+'" style="width:100%;min-height:44px;font:16px var(--font);margin-bottom:12px">'
+   +'<label class="ans-l" for="mvwhy">Почему переносите (обязательно)</label><textarea id="mvwhy" style="height:90px;font:16px var(--font);word-break:normal" placeholder="Например: Рахматулина на инвентаризации, план сверю после неё"></textarea>'
+   +'<p id="mver" style="color:var(--late,#b3261e);min-height:1.2em"></p><button class="btn" data-mvsave="'+esc(it._id)+'">Перенести</button>');
+  const b=document.querySelector('#pm [data-pmclose]');if(b){b.textContent='Отмена';b.className='more'}
+}
+function markDone(id,note){
+  doneMap[id]={done:true,at:new Date().toISOString()};if(note)doneMap[id].note=note.slice(0,2000);
+  LS('dela-done',JSON.stringify(doneMap));const m=document.getElementById('pm');if(m)m.hidden=true;apply(true);sync();
+}
+function copyText(t,btn){
+  const ok=()=>{const o=btn.textContent;btn.textContent='Скопировано';setTimeout(()=>{btn.textContent=o},1800)};
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()});
+}
+const GH='https://api.github.com/repos/yashin03/dela/contents/done.enc.json';
+const TOKEN_URL='https://github.com/settings/personal-access-tokens/new?name=Dela+sync&description=%D0%9E%D1%82%D0%BC%D0%B5%D1%82%D0%BA%D0%B8+%C2%AB%D0%93%D0%BE%D1%82%D0%BE%D0%B2%D0%BE%C2%BB+%D0%B8%D0%B7+%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F+%D0%94%D0%B5%D0%BB%D0%B0&expires_in=none&contents=write';
+const toB64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
+async function encryptJ(obj,pass){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt']);
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj))));
+  return{v:1,it:210000,salt:toB64(salt),iv:toB64(iv),ct:toB64(ct)};
+}
+const ghH=tok=>({Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+let syncing=false,syncAgain=false;
+async function sync(){
+  const tok=LS('dela-gh'),pass=LS('dela-key')||window.__k;if(!tok||!pass)return;
+  if(syncing){syncAgain=true;return}syncing=true;
+  try{
+    for(let i=0;i<3;i++){
+      const r=await fetch(GH+'?ref=sync&t='+Date.now(),{headers:ghH(tok),cache:'no-store'});
+      if(r.status===401||r.status===403)throw new Error('ключ не подходит');
+      let sha=null,remote={};
+      if(r.ok){const j=await r.json();sha=j.sha;remote=await decrypt(JSON.parse(atob(j.content.replace(/\s/g,''))),pass)}
+      else if(r.status!==404)throw new Error('GitHub '+r.status);
+      const before=JSON.stringify(doneMap);
+      for(const[k,v]of Object.entries(remote))if(v&&v.at&&(!doneMap[k]||doneMap[k].at<v.at))doneMap[k]=v;
+      const lim=new Date(Date.now()-60*864e5).toISOString();
+      for(const[k,v]of Object.entries(doneMap))if(!v.at||v.at<lim)delete doneMap[k];
+      if(JSON.stringify(doneMap)!==before){LS('dela-done',JSON.stringify(doneMap));apply(true)}
+      const need=Object.entries(doneMap).some(([k,v])=>!remote[k]||remote[k].at<v.at||remote[k].done!==v.done||(remote[k].note||'')!==(v.note||'')||JSON.stringify(remote[k].move||null)!==JSON.stringify(v.move||null));
+      if(need){
+        const body={message:'Отметки',branch:'sync',content:btoa(JSON.stringify(await encryptJ(doneMap,pass)))};if(sha)body.sha=sha;
+        const w=await fetch(GH,{method:'PUT',headers:{...ghH(tok),'Content-Type':'application/json'},body:JSON.stringify(body)});
+        if(w.status===409||w.status===422)continue;
+        if(w.status===401||w.status===403||w.status===404)throw new Error('нет права записи в dela');
+        if(!w.ok)throw new Error('GitHub '+w.status);
+      }
+      LS('dela-sync-st','ok '+new Date().toISOString());break;
+    }
+  }catch(e){LS('dela-sync-st','err '+(e.message||'нет сети'))}
+  syncing=false;
+  if(document.body.classList.contains('menu'))render(true);
+  if(syncAgain){syncAgain=false;sync()}
+}
+function syncModal(msg,err){
+  const tok=LS('dela-gh');
+  modal('<h3>Передавать отметки Claude</h3><p>Тогда «Готово» на телефоне закрывает пункт и у меня: я перестаю о нём напоминать. Отметки шифруются тем же паролем, что и данные.</p>'
+   +(tok?'<p>Ключ сохранён на этом телефоне. Состояние: '+esc((LS('dela-sync-st')||'ещё не передавались').replace(/^ok (.+)$/,(m,t)=>'передано в '+hm(t)).replace(/^err /,'ошибка: '))+'.</p><button class="btn ghost" data-synctest>Передать сейчас</button><button class="btn ghost" data-syncoff>Отключить</button>'
+   :'<p>Нужен ключ доступа GitHub, один раз:</p><ol><li>Нажмите «Открыть GitHub», войдите, если попросит.</li><li>В разделе «Repository access» выберите «Only select repositories» и отметьте <b>dela</b>.</li><li>Нажмите «Generate token» и скопируйте ключ.</li><li>Вернитесь сюда и вставьте его.</li></ol>'
+   +'<a class="btn ghost" href="'+TOKEN_URL+'" target="_blank" rel="noopener">Открыть GitHub</a>'
+   +'<input id="ghk" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="Ключ GitHub"><button class="btn" data-syncsave>Сохранить ключ</button>')
+   +(msg?'<p class="'+(err?'err':'')+'" style="margin-top:12px">'+esc(msg)+'</p>':''));
+}
+async function syncSave(){
+  const v=(document.getElementById('ghk')||{}).value;const t=String(v||'').trim();
+  if(!/^(github_pat_|ghp_)\w{20,}$/.test(t))return syncModal('Это не похоже на ключ GitHub: он начинается с github_pat_.',1);
+  try{
+    const r=await fetch('https://api.github.com/repos/yashin03/dela',{headers:ghH(t),cache:'no-store'});
+    if(!r.ok)return syncModal('GitHub не принял ключ (код '+r.status+'). Проверьте, что выбран репозиторий dela.',1);
+    const j=await r.json();if(j.permissions&&!j.permissions.push)return syncModal('У ключа нет права записи. В «Repository permissions» поставьте Contents: Read and write.',1);
+  }catch(e){return syncModal('Нет сети, попробуйте ещё раз.',1)}
+  LS('dela-gh',t);await sync();
+  const st=LS('dela-sync-st')||'';syncModal(st.startsWith('ok')?'Готово, отметки передаются.':'Ключ сохранён, но передать не вышло: '+st.slice(4),!st.startsWith('ok'));
+}
+document.addEventListener('click',e=>{
+  const ms=e.target.closest('[data-mvsave]');if(ms){e.stopPropagation();const to=(document.getElementById('mvto')||{}).value,why=((document.getElementById('mvwhy')||{}).value||'').trim(),er=document.getElementById('mver');
+    if(!/^\d{4}-\d\d-\d\d$/.test(to||'')||to<today){er.textContent='Выберите дату не раньше сегодняшней.';return}
+    if(why.length<5){er.textContent='Без причины перенести нельзя. Одна строка: почему не успели.';return}
+    doneMap[ms.dataset.mvsave]={done:false,at:new Date().toISOString(),move:{to,why:why.slice(0,500)}};LS('dela-done',JSON.stringify(doneMap));const m=document.getElementById('pm');if(m)m.hidden=true;apply(true);sync();return}
+  const ds=e.target.closest('[data-dsave]');if(ds){e.stopPropagation();markDone(ds.dataset.dsave,(document.getElementById('dnote')||{}).value.trim());return}
+  const dk=e.target.closest('[data-dskip]');if(dk){e.stopPropagation();markDone(dk.dataset.dskip,'');return}
+  if(e.target.closest('[data-sync]')){e.stopPropagation();syncModal();return}
+  if(e.target.closest('[data-syncsave]')){e.stopPropagation();syncSave();return}
+  if(e.target.closest('[data-synctest]')){e.stopPropagation();sync().then(()=>syncModal());return}
+  if(e.target.closest('[data-syncoff]')){e.stopPropagation();LS('dela-gh',null);LS('dela-sync-st',null);syncModal('Отключено. Ключ удалён с телефона; на GitHub его можно отозвать в Settings, Developer settings.');return}
+},true);
+
+load();
+}
+</script>
+</body>
+</html>
